@@ -78,10 +78,24 @@ public struct WebAuthnCredential: RpRpcApi, Sendable {
     public let publicKey: String
 
     /// The PublicKeyCredential object returned by the Web Authentication API.
-    public let raw: PublicKeyCredential
+    /// `nil` for a credential restored from its id and public key.
+    public let raw: PublicKeyCredential?
 
     /// The relying party identifier.
     public let rpId: String
+
+    /// A passkey that was registered or signed in with before, restored from what the app stored then.
+    /// Signing with it asks for the passkey once, without a separate sign-in first.
+    public init(id: String, publicKey: String, rpId: String) {
+        self.init(id: id, publicKey: publicKey, raw: nil, rpId: rpId)
+    }
+
+    init(id: String, publicKey: String, raw: PublicKeyCredential?, rpId: String) {
+        self.id = id
+        self.publicKey = publicKey
+        self.raw = raw
+        self.rpId = rpId
+    }
 
     static func register(transport: Transport,
                          userName: String) async throws -> WebAuthnCredential {
